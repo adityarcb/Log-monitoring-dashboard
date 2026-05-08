@@ -1,0 +1,114 @@
+services:
+  mongodb:
+    image: mongo:7
+    container_name: logpulse-mongodb
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    networks:
+      - log-net
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: logpulse-redis
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - log-net
+    restart: unless-stopped
+
+  log-collector:
+    build: ./log-collector
+    container_name: logpulse-collector
+    ports:
+      - "5001:5000"
+    depends_on:
+      redis:
+        condition: service_healthy
+    environment:
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+    networks:
+      - log-net
+    restart: unless-stopped
+
+  log-parser:
+    build: ./log-parser
+    container_name: logpulse-parser
+    depends_on:
+      redis:
+        condition: service_healthy
+      mongodb:
+        condition: service_healthy
+    environment:
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - MONGO_URI=mongodb://mongodb:27017/logsdb
+      - SPRING_DATA_MONGODB_URI=mongodb://mongodb:27017/logsdb
+      - SPRING_DATA_REDIS_HOST=redis
+      - SPRING_DATA_REDIS_PORT=6379
+    networks:
+      - log-net
+    restart: unless-stopped
+
+  alert-service:
+    build: ./alert-service
+    container_name: logpulse-alerts
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    environment:
+      - MONGO_URI=mongodb://mongodb:27017/logsdb
+    networks:
+      - log-net
+    restart: unless-stopped
+
+  dashboard:
+    build: ./dashboard
+    container_name: logpulse-dashboard
+    ports:
+      - "3000:3000"
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    environment:
+      - MONGO_URI=mongodb://mongodb:27017/logsdb
+      - PORT=3000
+    networks:
+      - log-net
+    restart: unless-stopped
+
+  log-simulator:
+    build: ./log-simulator
+    container_name: logpulse-simulator
+    depends_on:
+      log-collector:
+        condition: service_started
+    environment:
+      - COLLECTOR_HOST=log-collector
+      - COLLECTOR_PORT=5000
+      - MIN_INTERVAL=500
+      - MAX_INTERVAL=3000
+    networks:
+      - log-net
+    restart: unless-stopped
+
+networks:
+  log-net:
+    driver: bridge
+
+volumes:
+  mongo-data:
+  redis-data:

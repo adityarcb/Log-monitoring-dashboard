@@ -1,0 +1,10 @@
+{
+  "name": "log-simulator",
+  "version": "1.0.0",
+  "description": "Generates realistic fake logs and sends them to the log collector",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {}
+}

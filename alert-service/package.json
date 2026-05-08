@@ -1,0 +1,12 @@
+{
+  "name": "alert-service",
+  "version": "1.0.0",
+  "description": "Alert service - monitors MongoDB for ERROR/CRITICAL logs and fires alerts",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "mongodb": "^6.5.0"
+  }
+}

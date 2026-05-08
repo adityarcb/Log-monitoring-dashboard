@@ -1,0 +1,12 @@
+{
+  "name": "log-collector",
+  "version": "1.0.0",
+  "description": "TCP log collector service - accepts raw logs and pushes to Redis",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "redis": "^4.6.13"
+  }
+}

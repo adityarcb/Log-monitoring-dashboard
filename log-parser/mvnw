@@ -1,0 +1,45 @@
+#!/bin/sh
+# Maven Wrapper script
+# This script downloads and runs the Maven wrapper
+
+set -e
+
+MAVEN_WRAPPER_VERSION="3.2.0"
+MAVEN_VERSION="3.9.6"
+WRAPPER_JAR=".mvn/wrapper/maven-wrapper.jar"
+WRAPPER_URL="https://repo.maven.apache.org/maven2/org/apache/maven/wrapper/maven-wrapper/${MAVEN_WRAPPER_VERSION}/maven-wrapper-${MAVEN_WRAPPER_VERSION}.jar"
+
+# If the wrapper jar doesn't exist, download Maven directly
+if [ ! -f "$WRAPPER_JAR" ]; then
+    echo "Maven wrapper not found, using system Maven or downloading..."
+    
+    # Check if mvn is available on PATH
+    if command -v mvn > /dev/null 2>&1; then
+        exec mvn "$@"
+    fi
+    
+    # Download Maven wrapper jar
+    mkdir -p .mvn/wrapper
+    if command -v wget > /dev/null 2>&1; then
+        wget -q -O "$WRAPPER_JAR" "$WRAPPER_URL"
+    elif command -v curl > /dev/null 2>&1; then
+        curl -sL -o "$WRAPPER_JAR" "$WRAPPER_URL"
+    else
+        echo "Error: Cannot download Maven wrapper. Please install wget or curl."
+        exit 1
+    fi
+fi
+
+# Find java
+if [ -n "$JAVA_HOME" ]; then
+    JAVA="$JAVA_HOME/bin/java"
+else
+    JAVA="java"
+fi
+
+# Determine the project base directory
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+
+exec "$JAVA" \
+    -jar "$SCRIPT_DIR/$WRAPPER_JAR" \
+    "$@"

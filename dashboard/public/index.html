@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Real-Time Log Monitoring Dashboard - Live feed, error rate analytics, and alert management for DevOps">
+  <title>LogPulse — Real-Time Log Monitor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Ambient background particles -->
+  <div class="ambient-bg">
+    <div class="particle p1"></div>
+    <div class="particle p2"></div>
+    <div class="particle p3"></div>
+    <div class="particle p4"></div>
+    <div class="particle p5"></div>
+  </div>
+
+  <!-- Top Navigation Bar -->
+  <header id="header">
+    <div class="header-left">
+      <div class="logo">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+          <rect x="2" y="2" width="24" height="24" rx="6" stroke="url(#logoGrad)" stroke-width="2.5"/>
+          <path d="M8 10h12M8 14h8M8 18h10" stroke="url(#logoGrad)" stroke-width="2" stroke-linecap="round"/>
+          <defs><linearGradient id="logoGrad" x1="0" y1="0" x2="28" y2="28">
+            <stop stop-color="#00f0ff"/><stop offset="1" stop-color="#b44aff"/>
+          </linearGradient></defs>
+        </svg>
+        <h1>LogPulse</h1>
+      </div>
+      <span class="header-badge">REAL-TIME MONITORING</span>
+    </div>
+    <div class="header-right">
+      <div class="connection-status" id="connectionStatus">
+        <span class="status-dot"></span>
+        <span class="status-text">Connected</span>
+      </div>
+      <div class="header-clock" id="headerClock"></div>
+    </div>
+  </header>
+
+  <!-- Stats Bar -->
+  <section id="statsBar">
+    <div class="stat-card" id="statTotal">
+      <div class="stat-icon">📊</div>
+      <div class="stat-info">
+        <span class="stat-value" id="totalLogs">0</span>
+        <span class="stat-label">Total Logs</span>
+      </div>
+    </div>
+    <div class="stat-card stat-error" id="statErrors">
+      <div class="stat-icon">⚠️</div>
+      <div class="stat-info">
+        <span class="stat-value" id="totalErrors">0</span>
+        <span class="stat-label">Errors</span>
+      </div>
+    </div>
+    <div class="stat-card stat-critical" id="statCritical">
+      <div class="stat-icon">🔴</div>
+      <div class="stat-info">
+        <span class="stat-value" id="totalCritical">0</span>
+        <span class="stat-label">Critical</span>
+      </div>
+    </div>
+    <div class="stat-card stat-alert" id="statAlerts">
+      <div class="stat-icon">🔔</div>
+      <div class="stat-info">
+        <span class="stat-value" id="totalAlerts">0</span>
+        <span class="stat-label">Alerts Fired</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content -->
+  <main id="mainContent">
+    <!-- Left: Logs + Graph -->
+    <div class="main-left">
+      <!-- Filter Bar -->
+      <div class="filter-bar" id="filterBar">
+        <div class="filter-group">
+          <label for="levelFilter">Level</label>
+          <select id="levelFilter">
+            <option value="all">All Levels</option>
+            <option value="DEBUG">DEBUG</option>
+            <option value="INFO">INFO</option>
+            <option value="WARN">WARN</option>
+            <option value="ERROR">ERROR</option>
+            <option value="CRITICAL">CRITICAL</option>
+            <option value="UNKNOWN">UNKNOWN</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="serviceFilter">Service</label>
+          <select id="serviceFilter">
+            <option value="all">All Services</option>
+          </select>
+        </div>
+        <div class="filter-group filter-search">
+          <label for="searchFilter">Search</label>
+          <input type="text" id="searchFilter" placeholder="Filter by message..." autocomplete="off">
+        </div>
+        <button class="filter-btn" id="clearFilters" title="Clear all filters">✕ Clear</button>
+        <div class="auto-refresh">
+          <label class="toggle-label">
+            <input type="checkbox" id="autoRefresh" checked>
+            <span class="toggle-slider"></span>
+            Auto-refresh
+          </label>
+        </div>
+      </div>
+
+      <!-- Live Log Feed -->
+      <div class="panel log-panel">
+        <div class="panel-header">
+          <h2>📡 Live Log Feed</h2>
+          <span class="log-count" id="logCount">0 entries</span>
+        </div>
+        <div class="log-table-wrap" id="logTableWrap">
+          <table id="logTable">
+            <thead>
+              <tr>
+                <th class="col-time">Timestamp</th>
+                <th class="col-level">Level</th>
+                <th class="col-service">Service</th>
+                <th class="col-message">Message</th>
+              </tr>
+            </thead>
+            <tbody id="logBody">
+              <tr class="log-empty"><td colspan="4">Waiting for logs...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Error Rate Graph -->
+      <div class="panel graph-panel">
+        <div class="panel-header">
+          <h2>📈 Error Rate — Last 60 Minutes</h2>
+          <span class="graph-legend">
+            <span class="legend-dot error-dot"></span> Errors/min
+          </span>
+        </div>
+        <div class="graph-container">
+          <canvas id="errorChart" width="900" height="220"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Alerts Sidebar -->
+    <aside class="main-right">
+      <div class="panel alerts-panel">
+        <div class="panel-header">
+          <h2>🚨 Alerts</h2>
+          <span class="alert-badge" id="alertBadge">0</span>
+        </div>
+        <div class="alerts-list" id="alertsList">
+          <div class="alert-empty">No alerts yet</div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <footer id="footer">
+    <span>LogPulse v1.0 — Real-Time Log Monitoring Platform</span>
+    <span>Powered by Node.js • Redis • MongoDB • Spring Boot</span>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
